@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Gestión | LYNCYX PADEL CLUB</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-wrap { max-width: 950px; margin: 6rem auto 3rem; padding: 0 1.5rem; }
+    .panel-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1.8rem; margin-bottom: 2rem; }
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.85rem; color: var(--neon-lime); margin-bottom: 0.35rem; font-weight: 700; }
+    input, textarea, select {
+      width: 100%; padding: 0.75rem; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15); background: #0b0e16; color: #fff; font-size: 0.95rem;
+    }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.85rem; background: #0d111a; border-radius: 8px; margin-top: 0.6rem;
+    }
+    .btn-del { background: #e63946; color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="Logo" />
+        <span>PANEL LYNCYX</span>
+      </a>
+      <a href="index.html" class="btn-secondary">← Volver a la Web</a>
+    </div>
+  </header>
+
+  <div class="admin-wrap">
+    <!-- LOGIN -->
+    <div id="login-section" class="panel-box" style="max-width: 420px; margin: auto;">
+      <h2 style="margin-bottom: 1rem;">Acceso Directiva</h2>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="admin-email" placeholder="admin@lyncypadel.es" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="admin-pass" placeholder="••••••••" />
+      </div>
+      <button id="btn-login" class="btn-primary" style="width: 100%;">Entrar al Panel</button>
+      <p id="login-error" style="color: #ff6b6b; margin-top: 0.8rem; font-size: 0.9rem;"></p>
+    </div>
+
+    <!-- PANEL AUTENTICADO -->
+    <div id="dashboard-section" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>Gestión de Contenido</h2>
+        <button id="btn-logout" class="btn-secondary">Cerrar Sesión</button>
+      </div>
+
+      <!-- 1. PUBLICAR TORNEO O NOTICIA -->
+      <div class="panel-box">
+        <h3 style="margin-bottom: 1rem; color: var(--cyan-accent);">+ Publicar Torneo o Noticia</h3>
+        <div class="form-group">
+          <label>Tipo de publicación</label>
+          <select id="post-type">
+            <option value="torneos">Cartel de Torneo</option>
+            <option value="noticias">Noticia / Aviso</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Título</label>
+          <input type="text" id="post-title" placeholder="Ej: Torneo Nocturno de Verano - Categorías A y B" />
+        </div>
+        <div class="form-group">
+          <label>Etiqueta / Fecha</label>
+          <input type="text" id="post-badge" placeholder="Ej: 15-17 Julio · Inscripción 20€" />
+        </div>
+        <div class="form-group">
+          <label>URL de Imagen o Cartel (sube la foto a ImgBB / Postimages / Firebase y pega el enlace directo)</label>
+          <input type="url" id="post-img" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="post-desc" rows="3" placeholder="Detalles, premios, enlace o teléfono de inscripción..."></textarea>
+        </div>
+        <button id="btn-save-post" class="btn-primary">Publicar en la Web</button>
+      </div>
+
+      <!-- 2. SUBIR FOTO A GALERÍA -->
+      <div class="panel-box">
+        <h3 style="margin-bottom: 1rem; color: var(--cyan-accent);">+ Añadir Foto a la Galería</h3>
+        <div class="form-group">
+          <label>Título o pie de foto</label>
+          <input type="text" id="gal-title" placeholder="Ej: Campeones Torneo Inauguración" />
+        </div>
+        <div class="form-group">
+          <label>URL directa de la imagen</label>
+          <input type="url" id="gal-img" placeholder="https://..." />
+        </div>
+        <button id="btn-save-gal" class="btn-primary">Añadir a Galería</button>
+      </div>
+
+      <!-- 3. ACTUALIZAR HORARIOS -->
+      <div class="panel-box">
+        <h3 style="margin-bottom: 1rem; color: var(--cyan-accent);">+ Añadir Franja de Horarios / Tarifas</h3>
+        <div class="form-group">
+          <label>Días</label>
+          <input type="text" id="hor-dias" placeholder="Ej: Lunes a Viernes" />
+        </div>
+        <div class="form-group">
+          <label>Horario Apertura</label>
+          <input type="text" id="hor-apertura" placeholder="Ej: 09:00 - 23:30" />
+        </div>
+        <div class="form-group">
+          <label>Tarifa Mañana</label>
+          <input type="text" id="hor-manana" placeholder="Ej: 12€ / hora (3€/jugador)" />
+        </div>
+        <div class="form-group">
+          <label>Tarifa Tarde / Noche</label>
+          <input type="text" id="hor-tarde" placeholder="Ej: 16€ / hora (4€/jugador)" />
+        </div>
+        <button id="btn-save-hor" class="btn-primary">Guardar Horario</button>
+      </div>
+
+      <!-- LISTADO PARA BORRAR ELEMENTOS -->
+      <div class="panel-box">
+        <h3 style="margin-bottom: 1rem;">Contenido Publicado Actualmente</h3>
+        <div id="admin-items-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
