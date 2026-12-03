@@ -15,6 +15,11 @@
       width: 100%; padding: 0.75rem; border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.15); background: #0b0e16; color: #fff; font-size: 0.95rem;
     }
+    input[type="file"] {
+      border: 1.5px dashed var(--cyan-accent);
+      background: rgba(0, 180, 216, 0.06);
+      cursor: pointer;
+    }
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 0.85rem; background: #0d111a; border-radius: 8px; margin-top: 0.6rem;
@@ -88,11 +93,12 @@
           <input type="text" id="cfg-subtitle" placeholder="Pistas de última generación, torneos locales..." />
         </div>
         <div class="form-group">
-          <label>Imagen de Fondo de Portada (escribe "fondo.jpg" para usar la de tu carpeta o pega una URL https://...)</label>
-          <input type="text" id="cfg-hero-bg" placeholder="fondo.jpg" />
+          <label>Cambiar Imagen de Fondo de Portada desde tu dispositivo (opcional)</label>
+          <input type="file" id="cfg-hero-file" accept="image/*" />
+          <input type="hidden" id="cfg-hero-bg" />
         </div>
         <div class="form-group">
-          <label>URL de Google Maps (el enlace src="..." de Compartir > Insertar mapa)</label>
+          <label>URL de Google Maps</label>
           <input type="url" id="cfg-map" placeholder="https://www.google.com/maps/embed?pb=..." />
         </div>
         <button id="btn-save-cfg" class="btn-primary">Guardar Datos del Club</button>
@@ -117,8 +123,8 @@
           <input type="text" id="post-badge" placeholder="Ej: 15-17 Julio · Inscripción 20€" />
         </div>
         <div class="form-group">
-          <label>URL de Imagen o Cartel (enlace directo que acabe en .jpg o .png)</label>
-          <input type="url" id="post-img" placeholder="https://..." />
+          <label>Seleccionar Cartel o Foto desde tu móvil / PC</label>
+          <input type="file" id="post-file" accept="image/*" />
         </div>
         <div class="form-group">
           <label>Descripción</label>
@@ -135,8 +141,8 @@
           <input type="text" id="gal-title" placeholder="Ej: Campeones Torneo Inauguración" />
         </div>
         <div class="form-group">
-          <label>URL directa de la imagen</label>
-          <input type="url" id="gal-img" placeholder="https://..." />
+          <label>Seleccionar Foto desde tu móvil / PC</label>
+          <input type="file" id="gal-file" accept="image/*" />
         </div>
         <button id="btn-save-gal" class="btn-primary">Añadir a Galería</button>
       </div>
