@@ -6,7 +6,7 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// ⚠️ MANTÉN AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
+// ⚠️ PEGA AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
 const firebaseConfig = {
   apiKey: "AIzaSyBVSSxJsD8AU6IkyrA72LiO2YCXqXcW2jI",
   authDomain: "lyncyx-padel.firebaseapp.com",
@@ -17,7 +17,7 @@ const firebaseConfig = {
   measurementId: "G-36SFGLX8S5"
 };
 
-// ⚠️ PEGA AQUÍ TUS 2 DATOS DE CLOUDINARY (GRATIS):
+// ⚠️ CLOUDINARY (Tu Cloud Name ya está puesto; pon el nombre de tu Upload Preset Unsigned):
 const CLOUDINARY_CLOUD_NAME = "uhaggm83";
 const CLOUDINARY_UPLOAD_PRESET = "irefae6o";
 
@@ -32,7 +32,9 @@ async function uploadImageToCloudinary(file) {
     body: formData
   });
   const data = await res.json();
-  if (!data.secure_url) throw new Error("Error subiendo imagen a Cloudinary");
+  if (!res.ok || !data.secure_url) {
+    throw new Error(data.error?.message || "Error subiendo imagen a Cloudinary");
+  }
   return data.secure_url;
 }
 
@@ -144,12 +146,12 @@ async function loadPublicContent() {
     <article class="square-card" onclick="openPostModal(this)"
       data-img="${item.img || 'logo.png'}"
       data-badge="${item.badge || defaultBadge}"
-      data-title="${item.title.replace(/"/g, '&quot;')}"
+      data-title="${(item.title || '').replace(/"/g, '&quot;')}"
       data-desc="${(item.desc || '').replace(/"/g, '&quot;')}">
-      <img src="${item.img || 'logo.png'}" alt="${item.title}" />
+      <img src="${item.img || 'logo.png'}" alt="${item.title || ''}" />
       <div class="square-overlay">
         <div><span class="badge ${isLime ? 'badge-lime' : ''}">${item.badge || defaultBadge}</span></div>
-        <h3>${item.title}</h3>
+        <h3>${item.title || ''}</h3>
         <p>${item.desc || ''}</p>
       </div>
     </article>
@@ -170,8 +172,8 @@ async function loadPublicContent() {
 
   document.getElementById("galeria-container").innerHTML = galeria.map(g => `
     <div class="gallery-item">
-      <img src="${g.img || 'logo.png'}" alt="${g.title}" />
-      <div class="gallery-caption">${g.title}</div>
+      <img src="${g.img || 'logo.png'}" alt="${g.title || ''}" />
+      <div class="gallery-caption">${g.title || ''}</div>
     </div>
   `).join("");
 }
@@ -215,14 +217,16 @@ function initAdmin() {
 
   document.getElementById("btn-logout").onclick = () => signOut(auth);
 
-  // GUARDAR CONFIGURACIÓN GENERAL (Con subida opcional de fondo)
+  // GUARDAR CONFIGURACIÓN GENERAL
   document.getElementById("btn-save-cfg").onclick = async (e) => {
     const btn = e.target;
     btn.disabled = true;
     btn.textContent = "Guardando...";
     try {
-      const heroFile = document.getElementById("cfg-hero-file").files[0];
+      const heroInput = document.getElementById("cfg-hero-file");
+      const heroFile = heroInput ? heroInput.files[0] : null;
       let heroBgUrl = document.getElementById("cfg-hero-bg").value || "fondo.jpg";
+
       if (heroFile) {
         heroBgUrl = await uploadImageToCloudinary(heroFile);
       }
@@ -253,7 +257,8 @@ function initAdmin() {
     btn.textContent = "Subiendo foto y publicando...";
     try {
       const colName = document.getElementById("post-type").value;
-      const file = document.getElementById("post-file").files[0];
+      const fileInput = document.getElementById("post-file");
+      const file = fileInput ? fileInput.files[0] : null;
       const imgUrl = file ? await uploadImageToCloudinary(file) : "logo.png";
 
       await addDoc(collection(db, colName), {
@@ -263,10 +268,11 @@ function initAdmin() {
         desc: document.getElementById("post-desc").value,
         createdAt: serverTimestamp()
       });
+
       document.getElementById("post-title").value = "";
       document.getElementById("post-badge").value = "";
       document.getElementById("post-desc").value = "";
-      document.getElementById("post-file").value = "";
+      if (fileInput) fileInput.value = "";
       alert("¡Publicado correctamente!");
       loadAdminList();
     } catch (err) {
@@ -280,7 +286,8 @@ function initAdmin() {
   // SUBIR FOTO A GALERÍA DIRECTAMENTE
   document.getElementById("btn-save-gal").onclick = async (e) => {
     const btn = e.target;
-    const file = document.getElementById("gal-file").files[0];
+    const fileInput = document.getElementById("gal-file");
+    const file = fileInput ? fileInput.files[0] : null;
     if (!file) return alert("Selecciona primero una foto de tu dispositivo.");
 
     btn.disabled = true;
@@ -293,7 +300,7 @@ function initAdmin() {
         createdAt: serverTimestamp()
       });
       document.getElementById("gal-title").value = "";
-      document.getElementById("gal-file").value = "";
+      if (fileInput) fileInput.value = "";
       alert("¡Foto añadida a la galería!");
       loadAdminList();
     } catch (err) {
