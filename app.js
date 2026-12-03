@@ -6,9 +6,9 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// ⚠️ PEGA AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
+// ⚠️ MANTÉN AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
 const firebaseConfig = {
-  apiKey: "AIzaSyBVSSxJsD8AU6IkyrA72LiO2YCXqXcW2jI",
+ apiKey: "AIzaSyBVSSxJsD8AU6IkyrA72LiO2YCXqXcW2jI",
   authDomain: "lyncyx-padel.firebaseapp.com",
   projectId: "lyncyx-padel",
   storageBucket: "lyncyx-padel.firebasestorage.app",
@@ -34,33 +34,33 @@ const defaultConfig = {
   instagram: "@lyncyxpadel",
   playtomic: "https://playtomic.io",
   subtitle: "Pistas de última generación, torneos locales, ligas y el mejor ambiente de pádel en tu pueblo.",
-  map: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3170.0!2d-5.75!3d37.39!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzfCsDIzJzI0LjAiTiA1wrA0NScwMC4wIlc!5e0!3m2!1ses!2ses!4v1700000000000"
+  heroBg: "fondo.jpg",
+  map: "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3171.292431955884!2d-5.761106524135814!3d37.35925687209309!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMzfCsDIxJzMzLjMiTiA1wrA0NSczMC43Ilc!5e0!3m2!1ses!2ses!4v1796331868281!5m2!1ses!2ses"
 };
 
 const demoData = {
   torneos: [
     {
-      title: "Torneo Inauguración Lyncyx",
-      badge: "Próximo Fin de Semana · Cat. A/B/C",
-      img: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=800&q=80",
-      desc: "Welcome pack, premios en material deportivo y trofeos para campeones y subcampeones. ¡Inscríbete por WhatsApp!"
+      title: "Próximamente Nuevos Torneos",
+      badge: "LYNCYX PADEL CLUB",
+      img: "logo.png",
+      desc: "Publicaremos aquí los carteles oficiales y enlaces de inscripción de nuestros próximos campeonatos."
     }
   ],
   noticias: [
     {
-      title: "¡Ya disponibles las reservas en Playtomic!",
+      title: "¡Bienvenidos a Lyncyx Padel Club!",
       badge: "Aviso del Club",
-      img: "https://images.unsplash.com/photo-1626224583764-f87db24ac419?auto=format&fit=crop&w=800&q=80",
-      desc: "Reserva tu pista en segundos desde la app de Playtomic o escríbenos directamente por WhatsApp."
+      img: "logo.png",
+      desc: "Reserva tu pista en Playtomic o escríbenos por WhatsApp para consultar disponibilidad."
     }
   ],
   horarios: [
-    { dias: "Lunes a Viernes", apertura: "09:00 – 23:30", manana: "12€ / 1h30", tarde: "16€ / 1h30" },
-    { dias: "Sábados, Domingos y Festivos", apertura: "09:00 – 22:00", manana: "14€ / 1h30", tarde: "14€ / 1h30" }
+    { dias: "Lunes a Viernes", apertura: "09:00 – 23:30", manana: "Consultar tarifa", tarde: "Consultar tarifa" },
+    { dias: "Sábados, Domingos y Festivos", apertura: "09:00 – 22:00", manana: "Consultar tarifa", tarde: "Consultar tarifa" }
   ],
   galeria: [
-    { title: "Pistas centrales Lyncyx", img: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=800&q=80" },
-    { title: "Ambiente nocturno", img: "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80" }
+    { title: "Lyncyx Padel Club", img: "logo.png" }
   ]
 };
 
@@ -91,6 +91,16 @@ async function loadPublicContent() {
   document.getElementById("contact-instagram").textContent = cfg.instagram;
   document.getElementById("contact-tel-btn").href = `tel:+${cleanPhone}`;
   if (cfg.map) document.getElementById("contact-map").src = cfg.map;
+
+  // APLICAR IMAGEN DE FONDO DE PORTADA
+  const heroEl = document.getElementById("inicio");
+  const bgUrl = cfg.heroBg || "fondo.jpg";
+  heroEl.style.backgroundImage = `
+    radial-gradient(circle at top center, rgba(0, 180, 216, 0.15), transparent 55%),
+    radial-gradient(circle at bottom, rgba(198, 255, 0, 0.1), transparent 60%),
+    linear-gradient(rgba(8, 10, 15, 0.78), rgba(8, 10, 15, 0.96)),
+    url('${bgUrl}')
+  `;
 
   document.querySelectorAll(".js-playtomic-link").forEach(a => a.href = cfg.playtomic);
   document.querySelectorAll(".js-whatsapp-link").forEach(a => {
@@ -147,7 +157,7 @@ async function loadPublicContent() {
 
   document.getElementById("galeria-container").innerHTML = galeria.map(g => `
     <div class="gallery-item">
-      <img src="${g.img}" alt="${g.title}" />
+      <img src="${g.img || 'logo.png'}" alt="${g.title}" />
       <div class="gallery-caption">${g.title}</div>
     </div>
   `).join("");
@@ -174,6 +184,7 @@ function initAdmin() {
       document.getElementById("cfg-instagram").value = cfg.instagram;
       document.getElementById("cfg-playtomic").value = cfg.playtomic;
       document.getElementById("cfg-subtitle").value = cfg.subtitle;
+      document.getElementById("cfg-hero-bg").value = cfg.heroBg || "fondo.jpg";
       document.getElementById("cfg-map").value = cfg.map;
       loadAdminList();
     }
@@ -200,6 +211,7 @@ function initAdmin() {
       instagram: document.getElementById("cfg-instagram").value,
       playtomic: document.getElementById("cfg-playtomic").value,
       subtitle: document.getElementById("cfg-subtitle").value,
+      heroBg: document.getElementById("cfg-hero-bg").value || "fondo.jpg",
       map: document.getElementById("cfg-map").value
     });
     alert("¡Datos generales del club actualizados!");
