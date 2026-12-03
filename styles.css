@@ -135,10 +135,14 @@ nav a:hover {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: radial-gradient(circle at top center, rgba(0, 180, 216, 0.15), transparent 55%),
-              radial-gradient(circle at bottom, rgba(198, 255, 0, 0.1), transparent 60%),
-              linear-gradient(rgba(8, 10, 15, 0.78), rgba(8, 10, 15, 0.96)),
-              url('https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+  background-color: var(--bg-dark);
+  background-image: radial-gradient(circle at top center, rgba(0, 180, 216, 0.15), transparent 55%),
+                    radial-gradient(circle at bottom, rgba(198, 255, 0, 0.1), transparent 60%),
+                    linear-gradient(rgba(8, 10, 15, 0.78), rgba(8, 10, 15, 0.96)),
+                    url('fondo.jpg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .hero-content {
