@@ -8,12 +8,13 @@ import {
 
 // ⚠️ PEGA AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.appspot.com",
-  messagingSenderId: "TU_SENDER_ID",
-  appId: "TU_APP_ID"
+  apiKey: "AIzaSyBVSSxJsD8AU6IkyrA72LiO2YCXqXcW2jI",
+  authDomain: "lyncyx-padel.firebaseapp.com",
+  projectId: "lyncyx-padel",
+  storageBucket: "lyncyx-padel.firebasestorage.app",
+  messagingSenderId: "762745811589",
+  appId: "1:762745811589:web:77bf7d76c28f48745b2fec",
+  measurementId: "G-36SFGLX8S5"
 };
 
 const isConfigured = firebaseConfig.apiKey !== "TU_API_KEY";
