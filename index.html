@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LYNCYX PADEL CLUB | Pistas, Torneos y Escuela</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- CABECERA -->
+  <header>
+    <div class="nav-container">
+      <a href="#inicio" class="brand">
+        <img src="logo.png" alt="Logo Lyncyx Padel Club" />
+        <span>LYNCYX PADEL</span>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="#torneos">Torneos</a></li>
+          <li><a href="#noticias">Noticias</a></li>
+          <li><a href="#horarios">Horarios y Tarifas</a></li>
+          <li><a href="#galeria">Galería</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="https://playtomic.io" target="_blank" class="btn-primary">Reservar en Playtomic</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO PRINCIPAL -->
+  <div id="inicio" class="hero">
+    <div class="hero-content">
+      <img src="logo.png" alt="Lyncyx Padel Club" class="hero-logo" />
+      <h1>Siente el instinto en cada <span>punto</span></h1>
+      <p>Pistas de última generación, torneos locales, ligas y el mejor ambiente de pádel en tu pueblo.</p>
+      <div class="hero-buttons">
+        <a href="https://playtomic.io" target="_blank" class="btn-primary">Reservar Pista (Playtomic)</a>
+        <a href="https://wa.me/34600000000?text=Hola%20Lyncyx%20Padel%20Club,%20me%20gustar%C3%ADa%20reservar%20una%20pista" target="_blank" class="btn-secondary">Reservar por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARTELES DE TORNEOS -->
+  <section id="torneos">
+    <div class="section-header">
+      <h2>Próximos <span>Torneos</span></h2>
+      <p>Inscríbete en nuestros campeonatos, americanos y ligas del club</p>
+    </div>
+    <div id="torneos-container" class="grid-3">
+      <!-- Se rellena automáticamente desde Firebase -->
+    </div>
+  </section>
+
+  <!-- NOTICIAS Y AVISOS -->
+  <section id="noticias">
+    <div class="section-header">
+      <h2>Actualidad y <span>Noticias</span></h2>
+      <p>Novedades, resultados de nuestros equipos y avisos importantes</p>
+    </div>
+    <div id="noticias-container" class="grid-3">
+      <!-- Se rellena automáticamente desde Firebase -->
+    </div>
+  </section>
+
+  <!-- HORARIOS Y TARIFAS -->
+  <section id="horarios">
+    <div class="section-header">
+      <h2>Horarios y <span>Reservas</span></h2>
+      <p>Consulta la disponibilidad habitual del club y las franjas de reserva</p>
+    </div>
+    <div class="schedule-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Días</th>
+            <th>Horario Apertura</th>
+            <th>Franja Mañana</th>
+            <th>Franja Tarde / Noche</th>
+            <th>Reserva</th>
+          </tr>
+        </thead>
+        <tbody id="horarios-container">
+          <!-- Se rellena automáticamente desde Firebase -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- GALERÍA DE FOTOS -->
+  <section id="galeria">
+    <div class="section-header">
+      <h2>Galería del <span>Club</span></h2>
+      <p>Nuestras pistas, ganadores de torneos y momentos en Lyncyx</p>
+    </div>
+    <div id="galeria-container" class="gallery-grid">
+      <!-- Se rellena automáticamente desde Firebase -->
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <div class="section-header">
+      <h2>Dónde <span>Estamos</span></h2>
+      <p>Ven a jugar o escríbenos directamente para cualquier duda</p>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <h3>LYNCYX PADEL CLUB</h3>
+        <p style="margin: 1rem 0; color: var(--text-muted);">
+          📍 Dirección del club, Tu Pueblo<br />
+          📞 Teléfono / WhatsApp: <strong>+34 600 000 000</strong><br />
+          🎾 Reservas online 24h en <strong>Playtomic</strong>
+        </p>
+        <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.5rem;">
+          <a href="https://playtomic.io" target="_blank" class="btn-primary">Abrir Playtomic</a>
+          <a href="tel:+34600000000" class="btn-secondary">Llamar al Club</a>
+        </div>
+      </div>
+      <div>
+        <!-- Sustituye el src por el iframe de Google Maps de vuestras pistas -->
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3170.0!2d-5.75!3d37.39!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzfCsDIzJzI0LjAiTiA1wrA0NScwMC4wIlc!5e0!3m2!1ses!2ses!4v1700000000000"
+          width="100%" height="230" style="border:0; border-radius: 10px;" allowfullscreen="" loading="lazy">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTÓN FLOTANTE WHATSAPP -->
+  <a href="https://wa.me/34600000000?text=Hola%20Lyncyx%20Padel%20Club,%20quiero%20informaci%C3%B3n%20sobre%20pistas" target="_blank" class="whatsapp-float">
+    💬 WhatsApp Club
+  </a>
+
+  <footer>
+    <p>© 2026 LYNCYX PADEL CLUB · Todos los derechos reservados · <a href="admin.html">Acceso Directiva</a></p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
