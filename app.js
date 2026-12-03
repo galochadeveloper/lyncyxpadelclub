@@ -17,9 +17,19 @@ const firebaseConfig = {
   measurementId: "G-36SFGLX8S5"
 };
 
-// ⚠️ CLOUDINARY (Tu Cloud Name ya está puesto; pon el nombre de tu Upload Preset Unsigned):
+// ⚠️ CLOUDINARY:
 const CLOUDINARY_CLOUD_NAME = "uhaggm83";
 const CLOUDINARY_UPLOAD_PRESET = "irefae6o";
+
+const getVal = (id) => {
+  const el = document.getElementById(id);
+  return el ? el.value : "";
+};
+
+const setVal = (id, val) => {
+  const el = document.getElementById(id);
+  if (el) el.value = val;
+};
 
 async function uploadImageToCloudinary(file) {
   if (!file) return "";
@@ -193,23 +203,21 @@ function initAdmin() {
     document.getElementById("dashboard-section").style.display = user ? "block" : "none";
     if (user) {
       const cfg = await getClubConfig();
-      document.getElementById("cfg-name").value = cfg.name;
-      document.getElementById("cfg-phone").value = cfg.phone;
-      document.getElementById("cfg-address").value = cfg.address;
-      document.getElementById("cfg-instagram").value = cfg.instagram;
-      document.getElementById("cfg-playtomic").value = cfg.playtomic;
-      document.getElementById("cfg-subtitle").value = cfg.subtitle;
-      document.getElementById("cfg-hero-bg").value = cfg.heroBg || "fondo.jpg";
-      document.getElementById("cfg-map").value = cfg.map;
+      setVal("cfg-name", cfg.name);
+      setVal("cfg-phone", cfg.phone);
+      setVal("cfg-address", cfg.address);
+      setVal("cfg-instagram", cfg.instagram);
+      setVal("cfg-playtomic", cfg.playtomic);
+      setVal("cfg-subtitle", cfg.subtitle);
+      setVal("cfg-hero-bg", cfg.heroBg || "fondo.jpg");
+      setVal("cfg-map", cfg.map);
       loadAdminList();
     }
   });
 
   document.getElementById("btn-login").onclick = async () => {
-    const email = document.getElementById("admin-email").value;
-    const pass = document.getElementById("admin-pass").value;
     try {
-      await signInWithEmailAndPassword(auth, email, pass);
+      await signInWithEmailAndPassword(auth, getVal("admin-email"), getVal("admin-pass"));
     } catch (e) {
       document.getElementById("login-error").textContent = "Usuario o contraseña incorrectos.";
     }
@@ -224,22 +232,22 @@ function initAdmin() {
     btn.textContent = "Guardando...";
     try {
       const heroInput = document.getElementById("cfg-hero-file");
-      const heroFile = heroInput ? heroInput.files[0] : null;
-      let heroBgUrl = document.getElementById("cfg-hero-bg").value || "fondo.jpg";
+      const heroFile = heroInput && heroInput.files ? heroInput.files[0] : null;
+      let heroBgUrl = getVal("cfg-hero-bg") || "fondo.jpg";
 
       if (heroFile) {
         heroBgUrl = await uploadImageToCloudinary(heroFile);
       }
 
       await setDoc(doc(db, "configuracion", "general"), {
-        name: document.getElementById("cfg-name").value,
-        phone: document.getElementById("cfg-phone").value,
-        address: document.getElementById("cfg-address").value,
-        instagram: document.getElementById("cfg-instagram").value,
-        playtomic: document.getElementById("cfg-playtomic").value,
-        subtitle: document.getElementById("cfg-subtitle").value,
+        name: getVal("cfg-name"),
+        phone: getVal("cfg-phone"),
+        address: getVal("cfg-address"),
+        instagram: getVal("cfg-instagram"),
+        playtomic: getVal("cfg-playtomic"),
+        subtitle: getVal("cfg-subtitle"),
         heroBg: heroBgUrl,
-        map: document.getElementById("cfg-map").value
+        map: getVal("cfg-map")
       });
       alert("¡Datos generales del club actualizados!");
     } catch (err) {
@@ -256,22 +264,22 @@ function initAdmin() {
     btn.disabled = true;
     btn.textContent = "Subiendo foto y publicando...";
     try {
-      const colName = document.getElementById("post-type").value;
+      const colName = getVal("post-type") || "torneos";
       const fileInput = document.getElementById("post-file");
-      const file = fileInput ? fileInput.files[0] : null;
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
       const imgUrl = file ? await uploadImageToCloudinary(file) : "logo.png";
 
       await addDoc(collection(db, colName), {
-        title: document.getElementById("post-title").value,
-        badge: document.getElementById("post-badge").value,
+        title: getVal("post-title"),
+        badge: getVal("post-badge"),
         img: imgUrl,
-        desc: document.getElementById("post-desc").value,
+        desc: getVal("post-desc"),
         createdAt: serverTimestamp()
       });
 
-      document.getElementById("post-title").value = "";
-      document.getElementById("post-badge").value = "";
-      document.getElementById("post-desc").value = "";
+      setVal("post-title", "");
+      setVal("post-badge", "");
+      setVal("post-desc", "");
       if (fileInput) fileInput.value = "";
       alert("¡Publicado correctamente!");
       loadAdminList();
@@ -287,7 +295,7 @@ function initAdmin() {
   document.getElementById("btn-save-gal").onclick = async (e) => {
     const btn = e.target;
     const fileInput = document.getElementById("gal-file");
-    const file = fileInput ? fileInput.files[0] : null;
+    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
     if (!file) return alert("Selecciona primero una foto de tu dispositivo.");
 
     btn.disabled = true;
@@ -295,11 +303,11 @@ function initAdmin() {
     try {
       const imgUrl = await uploadImageToCloudinary(file);
       await addDoc(collection(db, "galeria"), {
-        title: document.getElementById("gal-title").value || "Lyncyx Padel Club",
+        title: getVal("gal-title") || "Lyncyx Padel Club",
         img: imgUrl,
         createdAt: serverTimestamp()
       });
-      document.getElementById("gal-title").value = "";
+      setVal("gal-title", "");
       if (fileInput) fileInput.value = "";
       alert("¡Foto añadida a la galería!");
       loadAdminList();
@@ -313,10 +321,10 @@ function initAdmin() {
 
   document.getElementById("btn-save-hor").onclick = async () => {
     await addDoc(collection(db, "horarios"), {
-      dias: document.getElementById("hor-dias").value,
-      apertura: document.getElementById("hor-apertura").value,
-      manana: document.getElementById("hor-manana").value,
-      tarde: document.getElementById("hor-tarde").value,
+      dias: getVal("hor-dias"),
+      apertura: getVal("hor-apertura"),
+      manana: getVal("hor-manana"),
+      tarde: getVal("hor-tarde"),
       createdAt: serverTimestamp()
     });
     alert("¡Horario guardado!");
@@ -326,6 +334,7 @@ function initAdmin() {
 
 async function loadAdminList() {
   const listEl = document.getElementById("admin-items-list");
+  if (!listEl) return;
   listEl.innerHTML = "Cargando...";
   const cols = ["torneos", "noticias", "galeria", "horarios"];
   let html = "";
