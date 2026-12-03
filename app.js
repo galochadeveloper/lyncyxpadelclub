@@ -6,15 +6,14 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// ⚠️ MANTÉN AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
+// ⚠️ PEGA AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
 const firebaseConfig = {
- apiKey: "AIzaSyBVSSxJsD8AU6IkyrA72LiO2YCXqXcW2jI",
-  authDomain: "lyncyx-padel.firebaseapp.com",
-  projectId: "lyncyx-padel",
-  storageBucket: "lyncyx-padel.firebasestorage.app",
-  messagingSenderId: "762745811589",
-  appId: "1:762745811589:web:77bf7d76c28f48745b2fec",
-  measurementId: "G-36SFGLX8S5"
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROYECTO.firebaseapp.com",
+  projectId: "TU_PROYECTO",
+  storageBucket: "TU_PROYECTO.appspot.com",
+  messagingSenderId: "TU_SENDER_ID",
+  appId: "TU_APP_ID"
 };
 
 const isConfigured = firebaseConfig.apiKey !== "TU_API_KEY";
@@ -123,27 +122,23 @@ async function loadPublicContent() {
     if (g.length) galeria = g;
   }
 
-  torneosEl.innerHTML = torneos.map(item => `
-    <article class="card">
-      <img src="${item.img || 'logo.png'}" alt="${item.title}" class="card-img" />
-      <div class="card-body">
-        <span class="badge badge-lime">${item.badge || 'Torneo'}</span>
+  const renderSquareCard = (item, defaultBadge, isLime) => `
+    <article class="square-card" onclick="openPostModal(this)"
+      data-img="${item.img || 'logo.png'}"
+      data-badge="${item.badge || defaultBadge}"
+      data-title="${item.title.replace(/"/g, '&quot;')}"
+      data-desc="${(item.desc || '').replace(/"/g, '&quot;')}">
+      <img src="${item.img || 'logo.png'}" alt="${item.title}" />
+      <div class="square-overlay">
+        <div><span class="badge ${isLime ? 'badge-lime' : ''}">${item.badge || defaultBadge}</span></div>
         <h3>${item.title}</h3>
-        <p>${item.desc}</p>
+        <p>${item.desc || ''}</p>
       </div>
     </article>
-  `).join("");
+  `;
 
-  document.getElementById("noticias-container").innerHTML = noticias.map(item => `
-    <article class="card">
-      <img src="${item.img || 'logo.png'}" alt="${item.title}" class="card-img" />
-      <div class="card-body">
-        <span class="badge">${item.badge || 'Noticia'}</span>
-        <h3>${item.title}</h3>
-        <p>${item.desc}</p>
-      </div>
-    </article>
-  `).join("");
+  torneosEl.innerHTML = torneos.map(item => renderSquareCard(item, "Torneo", true)).join("");
+  document.getElementById("noticias-container").innerHTML = noticias.map(item => renderSquareCard(item, "Noticia", false)).join("");
 
   document.getElementById("horarios-container").innerHTML = horarios.map(h => `
     <tr>
@@ -280,6 +275,34 @@ async function loadAdminList() {
     };
   });
 }
+
+// MODAL PARA VER CARTEL COMPLETO AL HACER CLIC
+window.openPostModal = (el) => {
+  let modal = document.getElementById("post-lightbox");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "post-lightbox";
+    modal.className = "lightbox-modal";
+    modal.innerHTML = `
+      <div class="lightbox-box">
+        <button class="lightbox-close" onclick="document.getElementById('post-lightbox').classList.remove('active')">✕</button>
+        <img id="lb-img" src="" alt="" />
+        <div class="lightbox-info">
+          <span id="lb-badge" class="badge badge-lime"></span>
+          <h3 id="lb-title" style="margin: 0.4rem 0;"></h3>
+          <p id="lb-desc" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+        </div>
+      </div>
+    `;
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("active"); };
+    document.body.appendChild(modal);
+  }
+  document.getElementById("lb-img").src = el.dataset.img;
+  document.getElementById("lb-badge").textContent = el.dataset.badge;
+  document.getElementById("lb-title").textContent = el.dataset.title;
+  document.getElementById("lb-desc").textContent = el.dataset.desc;
+  modal.classList.add("active");
+};
 
 loadPublicContent();
 initAdmin();
