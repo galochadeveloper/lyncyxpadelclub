@@ -6,7 +6,7 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// ⚠️ PEGA AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
+// ⚠️ MANTÉN AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
 const firebaseConfig = {
   apiKey: "AIzaSyBVSSxJsD8AU6IkyrA72LiO2YCXqXcW2jI",
   authDomain: "lyncyx-padel.firebaseapp.com",
@@ -17,6 +17,25 @@ const firebaseConfig = {
   measurementId: "G-36SFGLX8S5"
 };
 
+// ⚠️ PEGA AQUÍ TUS 2 DATOS DE CLOUDINARY (GRATIS):
+const CLOUDINARY_CLOUD_NAME = "uhaggm83";
+const CLOUDINARY_UPLOAD_PRESET = "irefae6o";
+
+async function uploadImageToCloudinary(file) {
+  if (!file) return "";
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+    method: "POST",
+    body: formData
+  });
+  const data = await res.json();
+  if (!data.secure_url) throw new Error("Error subiendo imagen a Cloudinary");
+  return data.secure_url;
+}
+
 const isConfigured = firebaseConfig.apiKey !== "TU_API_KEY";
 let db, auth;
 
@@ -26,7 +45,6 @@ if (isConfigured) {
   auth = getAuth(app);
 }
 
-// DATOS POR DEFECTO
 const defaultConfig = {
   name: "LYNCYX PADEL CLUB",
   phone: "34600000000",
@@ -92,7 +110,6 @@ async function loadPublicContent() {
   document.getElementById("contact-tel-btn").href = `tel:+${cleanPhone}`;
   if (cfg.map) document.getElementById("contact-map").src = cfg.map;
 
-  // APLICAR IMAGEN DE FONDO DE PORTADA
   const heroEl = document.getElementById("inicio");
   const bgUrl = cfg.heroBg || "fondo.jpg";
   heroEl.style.backgroundImage = `
@@ -198,42 +215,93 @@ function initAdmin() {
 
   document.getElementById("btn-logout").onclick = () => signOut(auth);
 
-  // GUARDAR CONFIGURACIÓN GENERAL
-  document.getElementById("btn-save-cfg").onclick = async () => {
-    await setDoc(doc(db, "configuracion", "general"), {
-      name: document.getElementById("cfg-name").value,
-      phone: document.getElementById("cfg-phone").value,
-      address: document.getElementById("cfg-address").value,
-      instagram: document.getElementById("cfg-instagram").value,
-      playtomic: document.getElementById("cfg-playtomic").value,
-      subtitle: document.getElementById("cfg-subtitle").value,
-      heroBg: document.getElementById("cfg-hero-bg").value || "fondo.jpg",
-      map: document.getElementById("cfg-map").value
-    });
-    alert("¡Datos generales del club actualizados!");
+  // GUARDAR CONFIGURACIÓN GENERAL (Con subida opcional de fondo)
+  document.getElementById("btn-save-cfg").onclick = async (e) => {
+    const btn = e.target;
+    btn.disabled = true;
+    btn.textContent = "Guardando...";
+    try {
+      const heroFile = document.getElementById("cfg-hero-file").files[0];
+      let heroBgUrl = document.getElementById("cfg-hero-bg").value || "fondo.jpg";
+      if (heroFile) {
+        heroBgUrl = await uploadImageToCloudinary(heroFile);
+      }
+
+      await setDoc(doc(db, "configuracion", "general"), {
+        name: document.getElementById("cfg-name").value,
+        phone: document.getElementById("cfg-phone").value,
+        address: document.getElementById("cfg-address").value,
+        instagram: document.getElementById("cfg-instagram").value,
+        playtomic: document.getElementById("cfg-playtomic").value,
+        subtitle: document.getElementById("cfg-subtitle").value,
+        heroBg: heroBgUrl,
+        map: document.getElementById("cfg-map").value
+      });
+      alert("¡Datos generales del club actualizados!");
+    } catch (err) {
+      alert("Error al guardar: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Guardar Datos del Club";
+    }
   };
 
-  document.getElementById("btn-save-post").onclick = async () => {
-    const colName = document.getElementById("post-type").value;
-    await addDoc(collection(db, colName), {
-      title: document.getElementById("post-title").value,
-      badge: document.getElementById("post-badge").value,
-      img: document.getElementById("post-img").value,
-      desc: document.getElementById("post-desc").value,
-      createdAt: serverTimestamp()
-    });
-    alert("¡Publicado correctamente!");
-    loadAdminList();
+  // PUBLICAR TORNEO O NOTICIA CON SUBIDA DIRECTA
+  document.getElementById("btn-save-post").onclick = async (e) => {
+    const btn = e.target;
+    btn.disabled = true;
+    btn.textContent = "Subiendo foto y publicando...";
+    try {
+      const colName = document.getElementById("post-type").value;
+      const file = document.getElementById("post-file").files[0];
+      const imgUrl = file ? await uploadImageToCloudinary(file) : "logo.png";
+
+      await addDoc(collection(db, colName), {
+        title: document.getElementById("post-title").value,
+        badge: document.getElementById("post-badge").value,
+        img: imgUrl,
+        desc: document.getElementById("post-desc").value,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById("post-title").value = "";
+      document.getElementById("post-badge").value = "";
+      document.getElementById("post-desc").value = "";
+      document.getElementById("post-file").value = "";
+      alert("¡Publicado correctamente!");
+      loadAdminList();
+    } catch (err) {
+      alert("Error al publicar: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Publicar en la Web";
+    }
   };
 
-  document.getElementById("btn-save-gal").onclick = async () => {
-    await addDoc(collection(db, "galeria"), {
-      title: document.getElementById("gal-title").value,
-      img: document.getElementById("gal-img").value,
-      createdAt: serverTimestamp()
-    });
-    alert("¡Foto añadida a la galería!");
-    loadAdminList();
+  // SUBIR FOTO A GALERÍA DIRECTAMENTE
+  document.getElementById("btn-save-gal").onclick = async (e) => {
+    const btn = e.target;
+    const file = document.getElementById("gal-file").files[0];
+    if (!file) return alert("Selecciona primero una foto de tu dispositivo.");
+
+    btn.disabled = true;
+    btn.textContent = "Subiendo foto...";
+    try {
+      const imgUrl = await uploadImageToCloudinary(file);
+      await addDoc(collection(db, "galeria"), {
+        title: document.getElementById("gal-title").value || "Lyncyx Padel Club",
+        img: imgUrl,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById("gal-title").value = "";
+      document.getElementById("gal-file").value = "";
+      alert("¡Foto añadida a la galería!");
+      loadAdminList();
+    } catch (err) {
+      alert("Error al subir la foto: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Añadir a Galería";
+    }
   };
 
   document.getElementById("btn-save-hor").onclick = async () => {
