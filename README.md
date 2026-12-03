@@ -1,1 +1,0 @@
-# lyncyx-padel-club
