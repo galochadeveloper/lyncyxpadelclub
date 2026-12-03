@@ -9,6 +9,7 @@
     .admin-wrap { max-width: 950px; margin: 6rem auto 3rem; padding: 0 1.5rem; }
     .panel-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1.8rem; margin-bottom: 2rem; }
     .form-group { margin-bottom: 1rem; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
     label { display: block; font-size: 0.85rem; color: var(--neon-lime); margin-bottom: 0.35rem; font-weight: 700; }
     input, textarea, select {
       width: 100%; padding: 0.75rem; border-radius: 8px;
@@ -51,8 +52,46 @@
     <!-- PANEL AUTENTICADO -->
     <div id="dashboard-section" style="display: none;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-        <h2>Gestión de Contenido</h2>
+        <h2>Gestión de la Web</h2>
         <button id="btn-logout" class="btn-secondary">Cerrar Sesión</button>
+      </div>
+
+      <!-- 0. EDITAR DATOS GENERALES Y CONTACTO DEL CLUB -->
+      <div class="panel-box">
+        <h3 style="margin-bottom: 1rem; color: var(--neon-lime);">⚙️ Datos Generales, Portada y Contacto</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre del Club</label>
+            <input type="text" id="cfg-name" placeholder="LYNCYX PADEL CLUB" />
+          </div>
+          <div class="form-group">
+            <label>Teléfono / WhatsApp (sin espacios, con 34 delante)</label>
+            <input type="text" id="cfg-phone" placeholder="34600000000" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Dirección física</label>
+            <input type="text" id="cfg-address" placeholder="Calle Pista 1, Tu Pueblo" />
+          </div>
+          <div class="form-group">
+            <label>Instagram (@usuario)</label>
+            <input type="text" id="cfg-instagram" placeholder="@lyncyxpadel" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Enlace directo a Playtomic del club</label>
+          <input type="url" id="cfg-playtomic" placeholder="https://playtomic.io/..." />
+        </div>
+        <div class="form-group">
+          <label>Subtítulo de Portada (Hero)</label>
+          <input type="text" id="cfg-subtitle" placeholder="Pistas de última generación, torneos locales..." />
+        </div>
+        <div class="form-group">
+          <label>URL de Google Maps (el enlace src="..." de Compartir > Insertar mapa)</label>
+          <input type="url" id="cfg-map" placeholder="https://www.google.com/maps/embed?pb=..." />
+        </div>
+        <button id="btn-save-cfg" class="btn-primary">Guardar Datos del Club</button>
       </div>
 
       <!-- 1. PUBLICAR TORNEO O NOTICIA -->
@@ -74,7 +113,7 @@
           <input type="text" id="post-badge" placeholder="Ej: 15-17 Julio · Inscripción 20€" />
         </div>
         <div class="form-group">
-          <label>URL de Imagen o Cartel (sube la foto a ImgBB / Postimages / Firebase y pega el enlace directo)</label>
+          <label>URL de Imagen o Cartel</label>
           <input type="url" id="post-img" placeholder="https://..." />
         </div>
         <div class="form-group">
