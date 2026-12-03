@@ -1,12 +1,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp
+  getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, doc, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// ⚠️ PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO FIREBASE:
+// ⚠️ PEGA AQUÍ TU CONFIGURACIÓN REAL DE FIREBASE:
 const firebaseConfig = {
   apiKey: "AIzaSyBVSSxJsD8AU6IkyrA72LiO2YCXqXcW2jI",
   authDomain: "lyncyx-padel.firebaseapp.com",
@@ -26,7 +26,17 @@ if (isConfigured) {
   auth = getAuth(app);
 }
 
-// DATOS DE EJEMPLO (Se muestran mientras conectas Firebase)
+// DATOS POR DEFECTO
+const defaultConfig = {
+  name: "LYNCYX PADEL CLUB",
+  phone: "34600000000",
+  address: "Dirección del club, Tu Pueblo",
+  instagram: "@lyncyxpadel",
+  playtomic: "https://playtomic.io",
+  subtitle: "Pistas de última generación, torneos locales, ligas y el mejor ambiente de pádel en tu pueblo.",
+  map: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3170.0!2d-5.75!3d37.39!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzfCsDIzJzI0LjAiTiA1wrA0NScwMC4wIlc!5e0!3m2!1ses!2ses!4v1700000000000"
+};
+
 const demoData = {
   torneos: [
     {
@@ -54,15 +64,40 @@ const demoData = {
   ]
 };
 
+async function getClubConfig() {
+  if (!isConfigured) return defaultConfig;
+  const snap = await getDoc(doc(db, "configuracion", "general"));
+  return snap.exists() ? { ...defaultConfig, ...snap.data() } : defaultConfig;
+}
+
 // RENDERIZAR WEB PÚBLICA
 async function loadPublicContent() {
   const torneosEl = document.getElementById("torneos-container");
-  if (!torneosEl) return; // Estamos en admin.html
+  if (!torneosEl) return;
 
-  let torneos = demoData.torneos;
-  let noticias = demoData.noticias;
-  let horarios = demoData.horarios;
-  let galeria = demoData.galeria;
+  const cfg = await getClubConfig();
+  const cleanPhone = cfg.phone.replace(/\D/g, "");
+  const formattedPhone = cleanPhone.startsWith("34") && cleanPhone.length === 11
+    ? `+34 ${cleanPhone.slice(2, 5)} ${cleanPhone.slice(5, 8)} ${cleanPhone.slice(8)}`
+    : `+${cleanPhone}`;
+
+  document.title = `${cfg.name} | Pistas, Torneos y Escuela`;
+  document.getElementById("club-name-nav").textContent = cfg.name;
+  document.getElementById("contact-club-name").textContent = cfg.name;
+  document.getElementById("footer-club-name").textContent = cfg.name;
+  document.getElementById("hero-subtitle").textContent = cfg.subtitle;
+  document.getElementById("contact-address").textContent = cfg.address;
+  document.getElementById("contact-phone").textContent = formattedPhone;
+  document.getElementById("contact-instagram").textContent = cfg.instagram;
+  document.getElementById("contact-tel-btn").href = `tel:+${cleanPhone}`;
+  if (cfg.map) document.getElementById("contact-map").src = cfg.map;
+
+  document.querySelectorAll(".js-playtomic-link").forEach(a => a.href = cfg.playtomic);
+  document.querySelectorAll(".js-whatsapp-link").forEach(a => {
+    a.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hola ${cfg.name}, me gustaría reservar una pista`)}`;
+  });
+
+  let { torneos, noticias, horarios, galeria } = demoData;
 
   if (isConfigured) {
     const fetchCol = async (name) => {
@@ -106,7 +141,7 @@ async function loadPublicContent() {
       <td>${h.apertura}</td>
       <td>${h.manana}</td>
       <td>${h.tarde}</td>
-      <td><a href="https://playtomic.io" target="_blank" class="btn-primary" style="padding:0.4rem 0.8rem; font-size:0.75rem;">Reservar</a></td>
+      <td><a href="${cfg.playtomic}" target="_blank" class="btn-primary" style="padding:0.4rem 0.8rem; font-size:0.75rem;">Reservar</a></td>
     </tr>
   `).join("");
 
@@ -128,10 +163,20 @@ function initAdmin() {
     return;
   }
 
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     loginSec.style.display = user ? "none" : "block";
     document.getElementById("dashboard-section").style.display = user ? "block" : "none";
-    if (user) loadAdminList();
+    if (user) {
+      const cfg = await getClubConfig();
+      document.getElementById("cfg-name").value = cfg.name;
+      document.getElementById("cfg-phone").value = cfg.phone;
+      document.getElementById("cfg-address").value = cfg.address;
+      document.getElementById("cfg-instagram").value = cfg.instagram;
+      document.getElementById("cfg-playtomic").value = cfg.playtomic;
+      document.getElementById("cfg-subtitle").value = cfg.subtitle;
+      document.getElementById("cfg-map").value = cfg.map;
+      loadAdminList();
+    }
   });
 
   document.getElementById("btn-login").onclick = async () => {
@@ -145,6 +190,20 @@ function initAdmin() {
   };
 
   document.getElementById("btn-logout").onclick = () => signOut(auth);
+
+  // GUARDAR CONFIGURACIÓN GENERAL
+  document.getElementById("btn-save-cfg").onclick = async () => {
+    await setDoc(doc(db, "configuracion", "general"), {
+      name: document.getElementById("cfg-name").value,
+      phone: document.getElementById("cfg-phone").value,
+      address: document.getElementById("cfg-address").value,
+      instagram: document.getElementById("cfg-instagram").value,
+      playtomic: document.getElementById("cfg-playtomic").value,
+      subtitle: document.getElementById("cfg-subtitle").value,
+      map: document.getElementById("cfg-map").value
+    });
+    alert("¡Datos generales del club actualizados!");
+  };
 
   document.getElementById("btn-save-post").onclick = async () => {
     const colName = document.getElementById("post-type").value;
